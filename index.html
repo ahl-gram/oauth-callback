@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authorization Callback</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #333; }
+        .url-box { background: #f5f5f5; border: 1px solid #ddd; border-radius: 6px; padding: 16px; word-break: break-all; font-family: monospace; font-size: 14px; margin: 16px 0; }
+        .success { color: #16a34a; }
+        .error { color: #dc2626; }
+        button { background: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #1d4ed8; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Authorization Callback</h1>
+    <div id="success-content" class="hidden">
+        <p class="success"><strong>Authorization successful!</strong></p>
+        <p>Copy the full URL below and paste it into your terminal:</p>
+        <div class="url-box" id="url"></div>
+        <button id="copy-btn">Copy URL</button>
+        <p id="realm-info" class="hidden" style="margin-top:16px"></p>
+    </div>
+    <div id="error-content" class="hidden">
+        <p class="error" id="error-msg"></p>
+    </div>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code');
+        const error = params.get('error');
+        const realmId = params.get('realmId');
+
+        if (error) {
+            const errorEl = document.getElementById('error-content');
+            errorEl.classList.remove('hidden');
+            document.getElementById('error-msg').textContent = 'Authorization failed: ' + error;
+        } else if (code) {
+            const successEl = document.getElementById('success-content');
+            successEl.classList.remove('hidden');
+            const urlEl = document.getElementById('url');
+            urlEl.textContent = window.location.href;
+
+            document.getElementById('copy-btn').addEventListener('click', function() {
+                navigator.clipboard.writeText(urlEl.textContent).then(function() {
+                    document.getElementById('copy-btn').textContent = 'Copied!';
+                });
+            });
+
+            if (realmId) {
+                const realmEl = document.getElementById('realm-info');
+                realmEl.classList.remove('hidden');
+                realmEl.textContent = 'Realm ID: ' + realmId;
+            }
+        } else {
+            const errorEl = document.getElementById('error-content');
+            errorEl.classList.remove('hidden');
+            document.getElementById('error-msg').textContent = 'No authorization code found in the URL.';
+        }
+    </script>
+</body>
+</html>
